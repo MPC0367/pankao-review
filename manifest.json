@@ -1,0 +1,147 @@
+{
+  "fixture": "default",
+  "routes": [
+    "/pankao-review/th/",
+    "/pankao-review/th/products",
+    "/pankao-review/th/products/rice-vermicelli",
+    "/pankao-review/th/products/rice-sticks",
+    "/pankao-review/th/products/rice-flakes",
+    "/pankao-review/th/products/brown-rice-noodles",
+    "/pankao-review/th/products/mr-noodles",
+    "/pankao-review/th/about",
+    "/pankao-review/th/contact",
+    "/pankao-review/en/",
+    "/pankao-review/en/products",
+    "/pankao-review/en/products/rice-vermicelli",
+    "/pankao-review/en/products/rice-sticks",
+    "/pankao-review/en/products/rice-flakes",
+    "/pankao-review/en/products/brown-rice-noodles",
+    "/pankao-review/en/products/mr-noodles",
+    "/pankao-review/en/about",
+    "/pankao-review/en/contact"
+  ],
+  "families": [
+    {
+      "id": "P01",
+      "slug": "rice-vermicelli",
+      "pairings": [
+        "D01",
+        "D02"
+      ],
+      "evidence": [
+        "E01",
+        "E02"
+      ],
+      "approval": "pending"
+    },
+    {
+      "id": "P02",
+      "slug": "rice-sticks",
+      "pairings": [
+        "D03"
+      ],
+      "evidence": [
+        "E01",
+        "E02"
+      ],
+      "approval": "pending"
+    },
+    {
+      "id": "P03",
+      "slug": "rice-flakes",
+      "pairings": [
+        "D04",
+        "D05"
+      ],
+      "evidence": [
+        "E01"
+      ],
+      "approval": "pending"
+    },
+    {
+      "id": "P04",
+      "slug": "brown-rice-noodles",
+      "pairings": [],
+      "evidence": [
+        "E01"
+      ],
+      "approval": "pending"
+    }
+  ],
+  "dishes": [
+    {
+      "id": "D01",
+      "anchor": "clear-broth",
+      "family": "P01",
+      "evidence": [
+        "E01"
+      ]
+    },
+    {
+      "id": "D02",
+      "anchor": "pad-mee",
+      "family": "P01",
+      "evidence": [
+        "E01"
+      ]
+    },
+    {
+      "id": "D03",
+      "anchor": "pad-thai",
+      "family": "P02",
+      "evidence": [
+        "E01"
+      ]
+    },
+    {
+      "id": "D04",
+      "anchor": "kuai-chap",
+      "family": "P03",
+      "evidence": [
+        "E01"
+      ]
+    },
+    {
+      "id": "D05",
+      "anchor": "basil-stir-fry",
+      "family": "P03",
+      "evidence": [
+        "E01"
+      ]
+    }
+  ],
+  "channels": [
+    {
+      "id": "office",
+      "verified": false,
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "mobile",
+      "verified": false,
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "email",
+      "verified": false,
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "fax",
+      "verified": false,
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    }
+  ]
+}
