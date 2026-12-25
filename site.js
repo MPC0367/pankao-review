@@ -1500,3 +1500,11 @@
     });
   }
 })();
+
+// Inside SPINE's preview frame (?spine-preview=1) the page also loads cms/preview.js. A visitor's page never does.
+(function (me) {
+  if (window.parent === window || !me || !/[?&]spine-preview=1(&|$)/.test(location.search)) return;
+  var s = document.createElement('script');
+  s.type = 'module'; s.src = new URL('cms/preview.js', me.src).href;
+  document.head.appendChild(s);
+})(document.currentScript);

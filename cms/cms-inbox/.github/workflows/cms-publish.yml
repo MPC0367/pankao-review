@@ -1,0 +1,142 @@
+# Publishes the website texts SPINE sends.
+# SPINE (Website > Texts > Publish) adds inbox/queue/<nonce>.json on this branch, cms-inbox, and pushes it. This workflow
+# takes every publication waiting there, oldest first, checks each against the website as it is now, puts the new
+# words on the pages (cms/build.mjs on gh-pages), commits the new revision to gh-pages, asks GitHub Pages to build, waits
+# until the website itself shows the words, and moves each publication's answer to inbox/results/<nonce>.json here, which
+# SPINE reads. A run that GitHub drops while another waits loses nothing: its publication stays in the queue for the next run.
+# An answer goes to SPINE, and a publication leaves the queue, only when every step before it succeeded: a visitor gets the
+# new words. If anything fails (the Pages build too, after it was tried twice) or the run is stopped, the run is red,
+# nothing is answered and the queue stays: the next run (or Re-run on the failed one) takes it again, and finds out by itself
+# what is on gh-pages already.
+# A push made by this workflow never starts it again. Its source is cms/cms-inbox/ on gh-pages: change it there, then copy it
+# onto this branch; that push starts it too, so what waited for a repair goes on by itself.
+name: Publish texts from SPINE
+
+on:
+  push:
+    branches: [cms-inbox]
+    paths: ['inbox/queue/**', '.github/workflows/cms-publish.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+# one publish at a time; a newer run waiting takes the whole queue, so no publication is lost
+concurrency:
+  group: cms-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: The publication SPINE sent
+        uses: actions/checkout@v4
+        with:
+          ref: cms-inbox
+          path: inbox-branch
+          fetch-depth: 1
+
+      - name: The website
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check the changes and put them on the pages
+        working-directory: site
+        run: node cms/build.mjs --queue "$GITHUB_WORKSPACE/inbox-branch/inbox/queue" --results "$RUNNER_TEMP/results"
+
+      # if gh-pages moved on meanwhile, the same publication is made again on the newest pages (never merged over them)
+      - name: Commit the new revision to the website
+        id: commit
+        working-directory: site
+        run: |
+          git config user.name "Website texts (SPINE)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          answered() { grep -qsE "\"status\": \"($1)\"" "$RUNNER_TEMP"/results/*.json; }
+          done=no
+          for i in 1 2 3; do
+            if ! answered built; then done=yes; break; fi   # nothing new: refused, or on gh-pages already
+            git add -A
+            git commit -q -m "Website texts: revision $(node -p "JSON.parse(fs.readFileSync('content/manifest.json', 'utf8')).revision") from SPINE"
+            if git push -q origin HEAD:gh-pages; then done=yes; break; fi
+            echo "gh-pages moved on, or GitHub did not answer (attempt $i): making the publications again on the newest pages"
+            sleep "${WAIT:-5}"
+            if ! git fetch -q --depth 1 origin gh-pages; then echo "::error::GitHub does not answer. Nothing is on gh-pages and nothing was answered: the publications stay in the queue"; exit 1; fi
+            git reset -q --hard FETCH_HEAD
+            rm -rf "$RUNNER_TEMP/results"
+            node cms/build.mjs --queue "$GITHUB_WORKSPACE/inbox-branch/inbox/queue" --results "$RUNNER_TEMP/results"
+          done
+          if ! answered built; then done=yes; fi   # the last push had arrived after all, only GitHub's answer was lost
+          if [ "$done" != "yes" ]; then echo "::error::could not push after 3 attempts: the publications stay in the queue"; exit 1; fi
+          if answered 'built|duplicate'; then echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; fi
+
+      # The push above starts GitHub Pages by itself, also when it is made with this workflow's own key. The build is asked for
+      # here all the same: it is a safety, and a publication that was on gh-pages already (a duplicate) has no push. Asked twice,
+      # GitHub stops the older build and finishes the newer one.
+      # Then it waits until the website itself, as a visitor gets it, names the publication. A build that ended without that
+      # (it failed, or was stopped) is asked for once more. "No build is running" has to hold for a minute: a build that was
+      # just asked for is not in GitHub's list at once, and a finished one needs a moment to reach visitors: GitHub empties its
+      # cache when a build is done, and a browser may keep a page it has for ten minutes more.
+      - name: Ask GitHub Pages to build, and wait until the website shows the words
+        if: steps.commit.outputs.sha != ''
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          start() {
+            for i in 1 2 3; do
+              if gh api -X POST "repos/$REPO/pages/builds" > /dev/null; then return 0; fi
+              echo "GitHub Pages did not take the request (attempt $i)"; sleep "${WAIT:-10}"
+            done
+            echo "::error::the words are on gh-pages, but GitHub Pages did not start a build. Run this workflow again (Re-run)"
+            return 1
+          }
+          ended() { gh api "repos/$REPO/pages/builds/latest" --jq '.status == "built" or .status == "errored"'; }
+          start || exit 1
+          quiet=0; builds=1
+          for n in $(seq 1 100); do
+            sleep "${WAIT:-10}"
+            if node cms/build.mjs --served "$RUNNER_TEMP/results"; then echo "the website shows the words"; exit 0; fi
+            if [ "$(ended || true)" = "true" ]; then quiet=$((quiet + 1)); else quiet=0; fi
+            if [ "$quiet" -lt 6 ]; then continue; fi
+            if [ "$builds" -ge 2 ]; then break; fi
+            echo "the build ended, and the website does not show the words: asking for one more"
+            start || exit 1
+            quiet=0; builds=2
+          done
+          echo "::error::the words are on gh-pages, but the website does not show them: look at Settings > Pages and at the last Pages builds. SPINE was not told, and the publications stay in the queue. When the cause is gone, run this workflow again (Re-run)"
+          exit 1
+
+      - name: Tell SPINE how it went
+        working-directory: inbox-branch
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+          RUN: ${{ github.run_id }}
+        run: |
+          d="$RUNNER_TEMP/results"
+          [ -d "$d" ] || { echo "nothing was waiting"; exit 0; }
+          mkdir -p inbox/results
+          for f in "$d"/*.json; do
+            [ -e "$f" ] || continue
+            n=$(basename "$f")
+            node -e "const fs=require('fs'),f=process.argv[1],r=JSON.parse(fs.readFileSync(f,'utf8'));r.commit=/^(built|duplicate)$/.test(r.status)?process.env.SHA||null:null;r.run=process.env.RUN;fs.writeFileSync(f,JSON.stringify(r,null,1)+'\n')" "$f"
+            cp "$f" "inbox/results/$n"
+            git rm -q --ignore-unmatch "inbox/queue/$n"
+          done
+          # keep the newest 500 answers (SPINE reads an answer until its publication is live)
+          (ls -t inbox/results/*.json 2>/dev/null || true) | tail -n +501 | xargs -r git rm -q --ignore-unmatch
+          git config user.name "Website texts (SPINE)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add inbox/results
+          git commit -q -m "Answers to the publications" || exit 0
+          for i in 1 2 3; do git push -q origin HEAD:cms-inbox && exit 0; git pull -q --rebase origin cms-inbox; done
+          exit 1

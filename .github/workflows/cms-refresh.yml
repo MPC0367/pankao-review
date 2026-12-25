@@ -1,0 +1,83 @@
+# Keeps the website's texts ready for SPINE. After a push to gh-pages that changes the pages, this reads them again and, when
+# any words changed, writes cms/registry.json and a new revision in content/, so SPINE's Website > Texts always shows the
+# words that are really on the website. It changes no page.
+# The list is written and pushed first; the website's own checks judge the words after that. A red run at "Check" therefore
+# means: SPINE is up to date, and something on the pages needs a look (a text without its key, for example).
+# Pushes made by GitHub Actions do not start it again. If gh-pages moves on while it runs, it reads the newest pages and
+# tries again (three times); a run that still cannot push fails loudly: press Re-run on it.
+name: Website texts (list for SPINE)
+
+on:
+  push:
+    branches: [gh-pages]
+    paths: ['en/**', 'th/**', 'zh/**', 'cms/**']
+
+permissions:
+  contents: write
+  pages: write
+
+# its own group: never shared with the publish workflow, so neither can replace the other's waiting run
+concurrency:
+  group: cms-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Read the pages, and write a revision if words changed
+        run: node cms/extract.mjs --write
+
+      - name: Commit, if anything changed
+        id: commit
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          MINE="content cms/registry.json cms/written.json"
+          # run again: the run before may have written the list and stopped, so the build is asked for all the same
+          if [ -z "$(git status --porcelain -- $MINE)" ]; then
+            echo "nothing changed"
+            if [ "$ATTEMPT" != "1" ]; then echo "pushed=yes" >> "$GITHUB_OUTPUT"; fi
+            exit 0
+          fi
+          git config user.name "Website texts (SPINE)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git add -A -- $MINE
+            git commit -q -m "Website texts: the list for SPINE after a change to the pages"
+            if git push -q origin HEAD:gh-pages; then echo "pushed=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "gh-pages moved on, or GitHub did not answer (attempt $i): reading the newest pages again"
+            sleep "${WAIT:-5}"
+            if ! git fetch -q --depth 1 origin gh-pages; then echo "::error::GitHub does not answer. SPINE's list is not up to date: run this workflow again"; exit 1; fi
+            git reset -q --hard FETCH_HEAD
+            node cms/extract.mjs --write
+            if [ -z "$(git status --porcelain -- $MINE)" ]; then echo "the newest pages are read already"; echo "pushed=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          echo "::error::could not push after 3 attempts; press Re-run on this run"
+          exit 1
+
+      # the push above starts GitHub Pages by itself; asking again is a safety, and a run started again may have no push
+      - name: Ask GitHub Pages to build
+        if: steps.commit.outputs.pushed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3; do
+            if gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null; then exit 0; fi
+            echo "GitHub Pages did not take the request (attempt $i)"; sleep "${WAIT:-10}"
+          done
+          echo "::error::GitHub Pages did not start a build: run this workflow again"
+          exit 1
+
+      - name: Check
+        run: node cms/test.mjs

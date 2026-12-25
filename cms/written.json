@@ -1,0 +1,130 @@
+{
+ "en/process/index.html": {
+  "process.027#1": {
+   "words": "The dried noodles are weighed and packed: as Mr. Noodles, Pankao’s own brand, or under your brand, in a pack agreed with you.",
+   "html": "The dried noodles are weighed and packed: as <span lang=\"en\">Mr. Noodles</span>, Pankao’s own brand, or under your brand, in a pack agreed with you."
+  }
+ },
+ "en/about/index.html": {
+  "about.006#1": {
+   "words": "บริษัท สหปั้นข้าว จำกัด\nSaha Pankao Company Limited",
+   "html": "บริษัท สหปั้นข้าว จำกัด<br><span lang=\"en\">Saha Pankao Company Limited</span>"
+  }
+ },
+ "th/index.html": {
+  "home.004a#1": {
+   "words": "เส้นก๋วยเตี๋ยวไทย",
+   "html": "<span class=\"ph\">เส้นก๋วยเตี๋ยวไทย</span>"
+  },
+  "home.004b#1": {
+   "words": "สำหรับแบรนด์ของคุณ",
+   "html": "<span class=\"ph\">สำหรับแบรนด์ของคุณ</span>"
+  },
+  "shared.004#2": {
+   "words": "Rice vermicelli",
+   "html": "<span lang=\"en\">Rice vermicelli</span>"
+  },
+  "shared.030#1": {
+   "words": "Rice sticks · เส้นผัดไทย",
+   "html": "<span lang=\"en\">Rice sticks</span> · เส้นผัดไทย"
+  },
+  "shared.009#2": {
+   "words": "Rice flakes",
+   "html": "<span lang=\"en\">Rice flakes</span>"
+  },
+  "shared.012#2": {
+   "words": "Brown-rice noodles",
+   "html": "<span lang=\"en\">Brown-rice noodles</span>"
+  },
+  "home.016#1": {
+   "words": "เส้นก๋วยเตี๋ยวที่คนไทยกินทุกวัน ผลิตภายใต้ชื่อแบรนด์ของคุณ",
+   "html": "<span class=\"ph\">เส้นก๋วยเตี๋ยวที่คนไทยกินทุกวัน</span> <span class=\"ph\">ผลิตภายใต้ชื่อแบรนด์ของคุณ</span>"
+  },
+  "home.028#1": {
+   "words": "โรงงานเส้นก๋วยเตี๋ยวที่ไทรน้อย นนทบุรี",
+   "html": "<span class=\"ph\">โรงงานเส้นก๋วยเตี๋ยวที่ไทรน้อย</span> <span class=\"ph\">นนทบุรี</span>"
+  },
+  "home.032#1": {
+   "words": "เลือกเส้นจากเมนูที่คุณทำ",
+   "html": "<span class=\"ph\">เลือกเส้นจากเมนูที่คุณทำ</span>"
+  },
+  "shared.001#2": {
+   "words": "สอบถามการรับผลิต OEM",
+   "html": "<span class=\"ph\">สอบถามการรับผลิต</span> <span class=\"ph\">OEM</span>"
+  }
+ },
+ "th/products/index.html": {
+  "shared.066#1": {
+   "words": "ผลิตภัณฑ์",
+   "html": "<span class=\"ph\">ผลิตภัณฑ์</span>"
+  },
+  "shared.004#1": {
+   "words": "Rice vermicelli",
+   "html": "<span lang=\"en\">Rice vermicelli</span>"
+  },
+  "shared.030#1": {
+   "words": "Rice sticks · เส้นผัดไทย",
+   "html": "<span lang=\"en\">Rice sticks</span> · เส้นผัดไทย"
+  },
+  "shared.009#1": {
+   "words": "Rice flakes",
+   "html": "<span lang=\"en\">Rice flakes</span>"
+  },
+  "shared.012#1": {
+   "words": "Brown-rice noodles",
+   "html": "<span lang=\"en\">Brown-rice noodles</span>"
+  }
+ },
+ "th/about/index.html": {
+  "about.002#1": {
+   "words": "ผู้ผลิตเส้นก๋วยเตี๋ยวข้าวที่ไทรน้อย",
+   "html": "<span class=\"ph\">ผู้ผลิตเส้นก๋วยเตี๋ยวข้าวที่ไทรน้อย</span>"
+  },
+  "about.006#1": {
+   "words": "บริษัท สหปั้นข้าว จำกัด\nSaha Pankao Company Limited",
+   "html": "บริษัท สหปั้นข้าว จำกัด<br><span lang=\"en\">Saha Pankao Company Limited</span>"
+  }
+ },
+ "th/contact/index.html": {
+  "contact.001#1": {
+   "words": "ติดต่อเรา",
+   "html": "<span class=\"ph\">ติดต่อเรา</span>"
+  }
+ },
+ "th/products/rice-vermicelli/index.html": {
+  "shared.004#1": {
+   "words": "Rice vermicelli",
+   "html": "<span lang=\"en\">Rice vermicelli</span>"
+  },
+  "shared.026#1": {
+   "words": "ไอเดียเมนู",
+   "html": "<span class=\"ph\">ไอเดียเมนู</span>"
+  }
+ },
+ "th/products/rice-sticks/index.html": {
+  "shared.030#1": {
+   "words": "Rice sticks · เส้นผัดไทย",
+   "html": "<span lang=\"en\">Rice sticks</span> · เส้นผัดไทย"
+  },
+  "shared.026#1": {
+   "words": "ไอเดียเมนู",
+   "html": "<span class=\"ph\">ไอเดียเมนู</span>"
+  }
+ },
+ "th/products/rice-flakes/index.html": {
+  "shared.009#1": {
+   "words": "Rice flakes",
+   "html": "<span lang=\"en\">Rice flakes</span>"
+  },
+  "shared.026#1": {
+   "words": "ไอเดียเมนู",
+   "html": "<span class=\"ph\">ไอเดียเมนู</span>"
+  }
+ },
+ "th/products/brown-rice-noodles/index.html": {
+  "shared.012#1": {
+   "words": "Brown-rice noodles",
+   "html": "<span lang=\"en\">Brown-rice noodles</span>"
+  }
+ }
+}
