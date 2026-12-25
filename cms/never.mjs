@@ -9,7 +9,8 @@ const short = (s) => '(?<![abd-z])' + [...s].join('[.\\-_/ ]*');
 
 export const NEVER = [
   rule(new RegExp([
-    'per[- ]?cent', '%', 'เปอร์?เซ็?น', 'ร้อยละ', 'pure(?:ly)? rice', 'nothing but rice', 'rice only', 'ข้าวล้วน', '纯米',
+    'per[- ]?cent', '%', 'เปอร์?เซ็?น', 'ร้อยละ', 'pure(?:ly)?[- ]rice', 'nothing but rice', 'rice only', '\\ball[- ]rice(?= ?(?:[,.;:!)]|-(?!noodle|vermicelli|stick|flake)|$))',
+    '\\b(?:only|solely|entirely|wholly|purely|just) (?:from|of|with) rice(?![- ](?:noodle|vermicelli|stick|flake))', 'ข้าวล้วน', 'จากข้าวเท่านั้น', '纯米',
   ].join('|'), 'i'), 'this website never says a noodle is all rice, or how much of it is'),
   rule(new RegExp([
     '\\bpric(?:e|es|ed|ing|elist)\\b', '\\badd to (?:cart|basket)', '\\b(?:buy|order|shop) (?:it )?(?:now|online|today)\\b', '\\bcheckout\\b', '\\bin stock\\b', '\\b(?:thb|usd|bahts?|dollars?)\\b', '\\p{Sc}',
@@ -21,6 +22,7 @@ export const NEVER = [
     // "อย." with nothing between, but not the end of an ordinary word (อร่อย น้อย ปล่อย)
     '(?<!(?:[กคซดตถทปฝพมรลสห][่-๋]?|[ขนยว][่-๋]))อย\\.', '清真', '认证',
   ].join('|'), 'i'), 'this website never names a certificate or an approval before Pankao confirms it'),
+  rule(/gluten|allerg|preservative|additive|organic|กลูเตน|ภูมิแพ้|แพ้อาหาร|สารกันบูด|กันเสีย|เจือปน|ออร์แกนิ[กค]/i, 'this website never makes a claim about allergy or additives before Pankao confirms it'),
   // as typed too: a Roman numeral made plain is only letters
   { re: { exec: (v) => /\p{N}/u.exec(v) ?? /\p{N}/u.exec(plain(v)) }, say: 'a text changed here has no figure: a year, an amount or a size needs Pankao’s confirmation, and O2 puts it on the page' },
 ];

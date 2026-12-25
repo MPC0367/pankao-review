@@ -49,11 +49,13 @@ check('every open text says that the Chinese page keeps its own words, and the m
 });
 const long = { key: 'x', maxLen: 400 }, no = (l, w) => checkWords(long, l, w, site);
 check('claims this website may not make are refused, whatever way they are typed', () => {
-  const en = `100% rice noodles|Noodles of 100 % rice|100 percent rice|100 per cent rice|one hundred percent rice|one hundred per-cent rice|a hundred PER  CENT rice|１００％ rice|pure rice|purely rice|nothing but rice|rice only
+  const en = `100% rice noodles|Noodles of 100 % rice|100 percent rice|100 per cent rice|one hundred percent rice|one hundred per-cent rice|a hundred PER  CENT rice|１００％ rice|pure rice|purely rice|nothing but rice|rice only|pure-rice noodles|all rice, nothing else|It is all rice.|all rice—nothing else|made only from rice|Made entirely of rice
+    |gluten free|Gluten-free noodles|GLUTEN FREE|allergen free|No allergens|safe for allergies|hypoallergenic|no preservatives|preservative-free|free of additives|no additive|organic rice|Orgánic
     |Best price|Prices on request|Pricing|From THB 20|20 baht|twenty baht|Twenty Bahts a pack|USD only|five dollars|$ and up|€ welcome|฿ only|Order now|order online|Buy now|BUY  NOW|Shop online|Add to cart|Checkout|In stock
     |HACCP and GMP|H.A.C.C.P.|H A C C P|GMPs|cGMP|G.M.P. factory|GMP-certified|ISO|ISO-22000|ISO 22000|ISO22000|ISO/IEC|I.S.O.|FSSC 22000|FSSC-22000|F.S.S.C.|BRC|BRCGS|FDA approved|F.D.A.|Thai FDA|Halal noodles|Hálal|ha\u00adlal|ha\u200blal|Kosher|Certified|certificate|Certification|certificates|ｃertified
     |since 1998|Since ๒๕๔๑|over 20 years|10 tonnes a day|3 mm wide|½ of it|Ⅳ|① noodle|two×2`.split(/\n?\s*\|/).map((w) => w.trim());
   const th = `เส้นข้าวล้วน|ข้าว 100%|ข้าวร้อยเปอร์เซ็นต์|ข้าวหนึ่งร้อยเปอร์เซ็นต์|ร้อยเปอร์เซนต์|ร้อยละร้อย|ราคาพิเศษ|ยี่สิบบาท|ถุงละ ๒๐|สั่งซื้อได้เลย|สั่งเลย|ซื้อเลยวันนี้|หยิบใส่ตะกร้า|รับชำระเงินปลายทาง
+    |ปลอดกลูเตน|ไม่มีกลูเตน|ไม่มีสารก่อภูมิแพ้|คนแพ้อาหารทานได้|ไม่ใส่สารกันบูด|ไม่มีวัตถุกันเสีย|ปราศจากสารกันเสีย|ไม่มีวัตถุเจือปนอาหาร|ข้าวออร์แกนิก|ข้าวออร์แกนิค|ทำจากข้าวเท่านั้น
     |รับรองฮาลาล|ฮาลาล|ใบรับรอง|ได้รับการรับรอง|ผ่านการรับรอง|อย.|ผ่าน อย.|มาตรฐานอย.|เครื่องหมาย อย.|เครื่องหมายอย.|เลข อย. ครบ|อ.ย.|อ. ย.|ได้ อย.|ได้อย.|ได้รับอย.|ผ่าน อย แล้ว|มอก.|มาตรฐาน มอก.|มาตรฐานมอก.|มี มอก
     |ตั้งแต่ปี 2541|ตั้งแต่ปี ๒๕๔๑|กำลังการผลิต 10 ตัน`.split(/\n?\s*\|/).map((w) => w.trim());
   for (const [l, list] of [['en', en], ['th', th]]) for (const w of list) assert.match(no(l, w) ?? 'taken', /this website never|has no figure/, `${l}: ${w}`);
@@ -61,8 +63,8 @@ check('claims this website may not make are refused, whatever way they are typed
   for (const w of ['รับช\u0e4d\u0e32ระเงิน', 'รับชำระเงิน']) assert.match(no('th', w) ?? 'taken', /never states a price/, w);
 });
 check('ordinary sentences are not refused', () => {
-  for (const w of ['Priceless work', 'Rice noodles for your brand', 'Thai rice noodles', 'Only the noodle you ask for', 'All rice noodles', 'Check out our noodles', 'In order to begin, write to us', 'The chefs scoop noodles', 'Isolated from damp', 'Is our noodle right for you?', 'A recent idea', 'Percy’s café', 'Noodles – and more', 'Discuss OEM manufacturing']) assert.equal(no('en', w), null, w);
-  for (const w of ['เส้นข้าวสำหรับแบรนด์ของคุณ', 'อร่อย.', 'ใช้น้ำน้อย.', 'ค่อย ๆ ปล่อย.', 'หมอกยามเช้า', 'อยากคุยกับเรา', 'น้ำซุปใส', 'กลิ่นหมอก.', 'ทำเส้นอย่างที่คุณต้องการ']) assert.equal(no('th', w), null, w);
+  for (const w of ['Priceless work', 'Rice noodles for your brand', 'Thai rice noodles', 'Only the noodle you ask for', 'All rice noodles', 'All rice-noodle families', 'Choose only from rice noodles', 'A dish made with rice noodles', 'Check out our noodles', 'In order to begin, write to us', 'The chefs scoop noodles', 'Isolated from damp', 'Is our noodle right for you?', 'A recent idea', 'Percy’s café', 'Noodles – and more', 'Discuss OEM manufacturing']) assert.equal(no('en', w), null, w);
+  for (const w of ['เส้นข้าวสำหรับแบรนด์ของคุณ', 'อร่อย.', 'ใช้น้ำน้อย.', 'ค่อย ๆ ปล่อย.', 'หมอกยามเช้า', 'อยากคุยกับเรา', 'น้ำซุปใส', 'กลิ่นหมอก.', 'ทำเส้นอย่างที่คุณต้องการ', 'เส้นจากข้าวไทย']) assert.equal(no('th', w), null, w);
   for (const x of open) for (const l of x.langs) assert.equal(checkWords(x, l, r.content[x.key][l], site), null, `${x.key} (${l})`);
 });
 // From here on the expected words are read from the pages as they are: whatever was typed in SPINE, these say the same.
