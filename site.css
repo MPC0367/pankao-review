@@ -1101,10 +1101,14 @@ html[data-intro]:not([data-intro="lift"]) :is(.hero__layer--field img, .hero__la
 @media (hover: hover) and (pointer: fine) { .fly.has-pill, .fly.has-pill a { cursor: none; } }
 /* Arrival on scroll (armed by the script only for what starts below the fold). */
 .rv { opacity: 0; translate: 0 1.25rem; transition: opacity 0.9s var(--ease-out), translate 1.1s var(--ease-out); }
-.rv.h1, .rv.h2 { opacity: 1; translate: 0 0.55em; clip-path: inset(100% -1em -0.4em -1em); transition: clip-path 1s var(--ease-io), translate 1.1s var(--ease-out); }
+/* A heading waits unseen and is only cut away once it moves: Chrome never reports an element that its own clip-path
+   hides wholly, so a heading that waited behind one stayed away for good. */
+.rv.h1, .rv.h2 { translate: none; transition: none; }
 .rv.is-in { opacity: 1; translate: 0 0; }
-.rv.h1.is-in, .rv.h2.is-in { clip-path: inset(-0.4em -1em -0.4em -1em); }
-@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; translate: none; clip-path: none; transition: none; } .pill { display: none; } }
+.rv.h1.is-in, .rv.h2.is-in { animation: pk-line-open 1s var(--ease-io) both, pk-line-rise 1.1s var(--ease-out) both; }
+@keyframes pk-line-open { from { clip-path: inset(100% -1em -0.4em -1em); } to { clip-path: inset(-0.4em -1em -0.4em -1em); } }
+@keyframes pk-line-rise { from { translate: 0 0.55em; } to { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .rv, .rv.h1.is-in, .rv.h2.is-in { opacity: 1; translate: none; clip-path: none; transition: none; animation: none; } .pill { display: none; } }
 
 /* ── Mr. Noodles showcase (owner, 10 Dec 2026): the in-house pack, placed. One large photograph and two
    beside it; each opens from below as the band arrives and settles a little closer under the pointer. */

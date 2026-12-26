@@ -350,7 +350,7 @@
       var sib = 0, p = el.previousElementSibling;
       while (p && sib < 6) { if (p.classList.contains('rv')) sib++; p = p.previousElementSibling; }
       el.classList.add('rv');
-      if (sib) el.style.transitionDelay = (sib * 0.07).toFixed(2) + 's';
+      if (sib) el.style.transitionDelay = el.style.animationDelay = (sib * 0.07).toFixed(2) + 's';
       rvIo.observe(el);
     });
   }
